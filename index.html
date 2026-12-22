@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#063d2d">
+<meta name="description" content="ඔබේ timetable, study tasks සහ reminders එකම තැනක">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Study Bell — මගේ කාලසටහන්</title>
+<style>
+:root{--g:#063d2d;--g2:#0e6248;--gold:#e3c36d;--cream:#fff9e9;--ink:#19392e;--muted:#718176;--line:#e9dfc4;--blue:#e7eff8;--pink:#f9e8e1;--green:#e6f0df}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f6efd9,#fffdf6 48%,#e8f0e2);color:var(--ink);font-family:system-ui,"Noto Sans Sinhala","Iskoola Pota",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--g);color:#fff;padding:19px 16px 18px;border-radius:0 0 25px 25px;box-shadow:0 5px 18px #063d2d25}
+.top{max-width:780px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:900;font-size:23px}.sub{font-size:12px;color:#e9dcae;margin-top:3px}.clock{text-align:right;font-size:25px;font-weight:850;font-variant-numeric:tabular-nums}.date{text-align:right;color:#e9dcae;font-size:11px}
+main{max-width:780px;margin:auto;padding:13px}
+.card{background:#fffdf7;border:1px solid var(--line);border-radius:19px;padding:15px;margin:12px 0;box-shadow:0 5px 18px #66552a0c}
+.hero{background:linear-gradient(130deg,#0d5b43,#063d2d);color:white;border:1px solid var(--gold);padding:17px}
+.kicker{font-size:12px;color:#efdda0;font-weight:750}.hero h2{font-size:20px;margin:7px 0}.bigtime{font-size:29px;color:#ffe39a;font-weight:900}.hero .muted{color:#d4e4da}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}.row h3{margin:0;font-size:17px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;background:var(--g);color:white;padding:10px 13px;font-weight:750;cursor:pointer}button:active{transform:scale(.98)}button.light{background:#e9f0e7;color:var(--g)}button.gold{background:#f1d98e;color:#3e3214}button.danger{background:#f7e6e0;color:#8c3020}button.tiny{padding:7px 9px;font-size:12px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:12px 0 7px}.tab{white-space:nowrap;background:#edf1e9;color:#315744;padding:8px 12px;border-radius:999px;font-size:13px}.tab.active{background:var(--g);color:#fff}
+.event{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0}.check{width:22px;height:22px;accent-color:var(--g);flex-shrink:0}.etime{min-width:105px;font-size:13px;font-weight:850;color:var(--g);font-variant-numeric:tabular-nums}.ename{flex:1;font-weight:700}.ename.done{text-decoration:line-through;color:#849188}.tag{font-size:11px;background:#edf1e9;padding:4px 7px;border-radius:8px;color:#607166}
+.progress{height:9px;background:#e8ecdf;border-radius:20px;overflow:hidden;margin:10px 0 5px}.bar{height:100%;background:linear-gradient(90deg,#0c684a,#d9b95f);width:0%}.small{font-size:12px;color:var(--muted);line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid .wide{grid-column:1/-1}label{display:block;font-size:12px;font-weight:750;color:#526b5b;margin:8px 0 5px}input[type=text],input[type=time],select{width:100%;border:1px solid #d9d0b7;border-radius:10px;padding:10px;background:white;color:var(--ink)}input[type=checkbox]{width:21px;height:21px;accent-color:var(--g)}
+.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.meal{background:#f4f0df;border-radius:12px;padding:9px;text-align:center;font-size:12px}.meal b{display:block;font-size:18px;color:var(--g)}
+.line{height:1px;background:var(--line);margin:12px 0}.notice{background:#fff4d7;border-radius:12px;padding:11px;font-size:12px;line-height:1.55;color:#5e4b1d}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}
+footer{text-align:center;font-size:11px;color:#7a887c;padding:15px}
+@media(min-width:620px){main{padding:20px}.brand{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">📚 Study Bell</div><div class="sub">ඔයාගේ personal study assistant</div></div><div><div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div></div></div></header>
+<main>
+<section class="card hero">
+ <div class="kicker">ඊළඟට කරන්න තියෙන්නේ</div><h2 id="nextTitle">කාලසටහන සූදානම් වෙමින්…</h2>
+ <div class="bigtime" id="nextTime">--:--</div><div class="muted" id="countdown">ඊළඟ වැඩේ මෙතැන පෙන්වයි.</div>
+ <div class="actions"><button class="gold" id="notifyBtn">🔔 Notifications සක්‍රිය කරන්න</button><button class="light" id="testBtn">ශබ්දය පරීක්ෂා කරන්න</button></div>
+ <div class="small" id="notifyStatus" style="color:#d8e8de;margin-top:8px">පළමු වරට app එක විවෘත කළ පසු අවසරය දෙන්න.</div>
+</section>
+<section class="card">
+ <div class="row"><h3>📂 මගේ Timetables</h3><button class="tiny gold" id="newProfile">＋ අලුත් එකක්</button></div>
+ <label>දැනට භාවිතා කරන timetable එක</label><div class="row"><select id="profileSelect" style="flex:1"></select><button class="tiny light" id="renameProfile">නම වෙනස්</button><button class="tiny danger" id="deleteProfile">මකන්න</button></div>
+ <p class="small">එකම app එකේ පාසල්, පන්ති, විභාග සූදානම් වීම වගේ වෙන වෙනම timetable හදාගෙන මාරු වෙන්න පුළුවන්.</p>
+</section>
+<section class="card">
+ <div class="row"><h3>📈 අද දවසේ Progress</h3><b id="progressText">0%</b></div><div class="progress"><div class="bar" id="progressBar"></div></div><div class="small" id="progressDetail">අද වැඩ සම්පූර්ණ කළාම මෙතැන update වෙනවා.</div>
+</section>
+<section class="card">
+ <div class="row"><h3>📅 සතියේ කාලසටහන</h3><button class="tiny light" id="todayBtn">අද</button></div><div class="tabs" id="dayTabs"></div><div id="eventList"></div>
+</section>
+<section class="card">
+ <div class="row"><h3>🍽️ දිනපතා කෑම වේලාවන්</h3><span class="tag">දිනපතා</span></div>
+ <div class="meals"><div class="meal">උදේ කෑම<b>6:30</b></div><div class="meal">දවල් කෑම<b>12:30</b></div><div class="meal">රෑ කෑම<b>8:00</b></div></div>
+</section>
+<section class="card">
+ <h3>✏️ වැඩ එකතු කරන්න / වෙනස් කරන්න</h3>
+ <div class="grid">
+  <div><label>දවස</label><select id="taskDay"></select></div><div><label>ආරම්භක වේලාව</label><input type="time" id="taskTime"></div>
+  <div class="wide"><label>කරන්න තියෙන වැඩේ</label><input type="text" id="taskName" placeholder="උදා: Chemistry revision"></div>
+  <div class="wide"><button id="addTask">＋ මේ timetable එකට වැඩක් එකතු කරන්න</button></div>
+ </div>
+ <div class="line"></div><div class="row"><h3>මේ දවසේ වැඩ කළමනාකරණය</h3><span class="tag" id="manageDay"></span></div><div id="manageList"></div>
+</section>
+<section class="card">
+ <h3>⚙️ Alarm සැකසුම්</h3>
+ <div class="row"><div><b>Alarm මතක් කිරීම්</b><div class="small">App එක විවෘතව තිබියදී</div></div><input type="checkbox" id="alarmOn" checked></div>
+ <div class="row" style="margin-top:10px"><div><b>ආරම්භයට මිනිත්තු 5කට පෙර</b></div><input type="checkbox" id="earlyOn"></div>
+ <div class="row" style="margin-top:10px"><div><b>Alarm ශබ්දය</b></div><select id="tone" style="width:145px"><option value="classic">Classic</option><option value="soft">Soft</option><option value="urgent">Urgent</option></select></div>
+ <div class="notice" style="margin-top:13px">වැදගත්: Android එක app එක සම්පූර්ණයෙන් නවතා දැමුවොත් හෝ battery saver එකෙන් නවතා දැමුවොත් PWA එකකින් නියමිත වෙලාවට ශබ්ද alarm එක සහතික කළ නොහැක. වැදගත් වේලාවන්ට Phone Clock app එකේ backup alarm එකක් දාගන්න.</div>
+</section>
+<footer>Study Bell • Offline-ready • Timetable data stays on this device</footer>
+</main>
+<script>
+const DAYS=['ඉරිදා','සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා'];
+// Initial timetable was transcribed from the user's supplied image; all entries can be edited.
+const seed=[
+[1,'08:00','Physics පේපර්'],[1,'14:00','Bio පන්තිය'],[1,'19:00','වැරදි පොත'],
+[2,'08:00','Chem Online'],[2,'14:00','Physics ගණන්'],[2,'16:30','Bio'],[2,'19:00','Chem වැරදි'],
+[3,'06:00','නුවර යන්න'],[3,'08:00','Bio පේපර් පන්තිය'],[3,'14:00','ගෙදර ඇවිත් විවේකය'],[3,'19:00','වැරදි පොත'],
+[4,'08:00','Bio'],[4,'14:00','Physics ගණන්'],[4,'17:30','කෑම'],[4,'18:00','Chem Online'],
+[5,'06:45','ගම්පොළ යන්න'],[5,'08:00','Chem පන්තිය'],[5,'15:00','ගෙදර'],[5,'16:00','නිවාඩු / විවේකය'],
+[6,'06:00','නුවර යන්න'],[6,'08:00','Physics පන්තිය'],[6,'14:00','ගෙදර'],[6,'16:00','Physics ගණන් 10'],
+[0,'08:00','දහම් පාසල'],[0,'14:30','Bio'],[0,'19:00','වැරදි පොත']
+];
+const $=id=>document.getElementById(id), key='studybell_v2_data';
+let db=JSON.parse(localStorage.getItem(key)||'null');
+if(!db){db={active:'main',profiles:[{id:'main',name:'මගේ ප්‍රධාන Timetable',tasks:seed.map((x,i)=>({id:i+1,day:x[0],time:x[1],title:x[2],done:false}))}]};saveDB()}
+let profile=()=>db.profiles.find(p=>p.id===db.active)||db.profiles[0], day=(new Date()).getDay(), fired=new Set(), audio;
+function saveDB(){localStorage.setItem(key,JSON.stringify(db))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mins(t){let [h,m]=t.split(':').map(Number);return h*60+m}\nfunction doneToday(t){return t.doneOn===new Date().toDateString()}
+function fmt(t){let [h,m]=t.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function drawProfiles(){ $('profileSelect').innerHTML=db.profiles.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('profileSelect').value=db.active}
+function daySelects(){ $('taskDay').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');$('taskDay').value=day}
+function render(){drawProfiles();daySelects();$('dayTabs').innerHTML=DAYS.map((d,i)=>`<button class="tab ${day===i?'active':''}" data-day="${i}">${d}</button>`).join('');document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;render()});
+ let tasks=profile().tasks.filter(t=>t.day===day).sort((a,b)=>mins(a.time)-mins(b.time));
+ $('eventList').innerHTML=tasks.length?tasks.map(t=>`<div class="event"><input class="check" type="checkbox" data-check="${t.id}" ${doneToday(t)?'checked':''}><div class="etime">${fmt(t.time)}</div><div class="ename ${doneToday(t)?'done':''}">${esc(t.title)}</div><span class="tag">${doneToday(t)?'Done':'Task'}</span></div>`).join(''):'<p class="small">මේ දවසට වැඩක් නැහැ. පහළින් එකතු කරන්න.</p>';
+ document.querySelectorAll('[data-check]').forEach(c=>c.onchange=()=>{let t=profile().tasks.find(x=>x.id===+c.dataset.check);if(t)t.doneOn=c.checked?new Date().toDateString():null;saveDB();render()});
+ $('manageDay').textContent=DAYS[day];$('manageList').innerHTML=tasks.map(t=>`<div class="event"><div class="etime">${fmt(t.time)}</div><div class="ename">${esc(t.title)}</div><button class="tiny light" data-edit="${t.id}">Edit</button><button class="tiny danger" data-del="${t.id}">×</button></div>`).join('');
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{profile().tasks=profile().tasks.filter(t=>t.id!==+b.dataset.del);saveDB();render()});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{let t=profile().tasks.find(x=>x.id===+b.dataset.edit);if(!t)return;let n=prompt('වැඩේ නම:',t.title);if(n===null)return;let tm=prompt('වේලාව (HH:MM):',t.time);if(tm===null)return;if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(tm)){alert('වේලාව 24-hour format එකෙන් ලියන්න. උදා: 14:30');return}t.title=n.trim()||t.title;t.time=tm;saveDB();render()});
+ let today=profile().tasks.filter(t=>t.day===new Date().getDay()),done=today.filter(doneToday).length,pct=today.length?Math.round(done/today.length*100):0;$('progressText').textContent=pct+'%';$('progressBar').style.width=pct+'%';$('progressDetail').textContent=`අද වැඩ ${today.length}න් ${done}ක් සම්පූර්ණයි.`;
+ updateNext();
+}
+function nextTask(){let now=new Date(),out=[];for(let offset=0;offset<8;offset++){let d=(now.getDay()+offset)%7;for(let t of profile().tasks.filter(x=>x.day===d&&!doneToday(x))){let dt=new Date(now);dt.setDate(now.getDate()+offset);let [h,m]=t.time.split(':').map(Number);dt.setHours(h,m,0,0);if(dt>now)out.push({dt,t})}}out.sort((a,b)=>a.dt-b.dt);return out[0]}
+function updateNext(){let n=nextTask();if(!n){$('nextTitle').textContent='දැනට ඉදිරි වැඩක් නැහැ';$('nextTime').textContent='—';$('countdown').textContent='අලුත් වැඩක් එකතු කරන්න.';return}$('nextTitle').textContent=n.t.title;$('nextTime').textContent=fmt(n.t.time);let ms=n.dt-new Date(),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);$('countdown').textContent=`${DAYS[n.t.day]} • තව ${h} පැය ${m} මිනිත්තු ${s} තත්පර`}
+function ring(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let tone=$('tone').value,seq=tone==='soft'?[660,784]:tone==='urgent'?[988,784,988,784]:[880,880,660];seq.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain(),start=audio.currentTime+i*.22;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.2,start+.02);g.gain.exponentialRampToValueAtTime(.001,start+.17);o.start(start);o.stop(start+.19)})}catch(e){}}
+function alertTask(t){ring();if('Notification'in window&&Notification.permission==='granted')new Notification('⏰ Study Bell',{body:t.title+' • '+fmt(t.time),icon:'icon.svg'});else alert('⏰ දැන් වෙලාවයි!\\n'+t.title+' • '+fmt(t.time))}
+function tick(){let now=new Date();$('clock').textContent=now.toLocaleTimeString('en-GB');$('date').textContent=now.toLocaleDateString('si-LK',{weekday:'long',day:'numeric',month:'long'});updateNext();if(!$('alarmOn').checked)return;for(let t of profile().tasks){if(t.day!==now.getDay()||doneToday(t))continue;let [h,m]=t.time.split(':').map(Number),target=new Date(now);target.setHours(h,m,0,0);let lead=$('earlyOn').checked?5:0,key2=`${now.toDateString()}-${profile().id}-${t.id}-${lead}`;if(Math.floor((target-now)/60000)===lead&&!fired.has(key2)){fired.add(key2);alertTask(t)}}}
+$('profileSelect').onchange=()=>{db.active=$('profileSelect').value;day=(new Date()).getDay();saveDB();render()};
+$('newProfile').onclick=()=>{let name=prompt('අලුත් timetable එකට නමක් දෙන්න.');if(!name||!name.trim())return;let id='p'+Date.now();db.profiles.push({id,name:name.trim(),tasks:[]});db.active=id;saveDB();render()};
+$('renameProfile').onclick=()=>{let p=profile(),name=prompt('Timetable එකේ අලුත් නම:',p.name);if(name&&name.trim()){p.name=name.trim();saveDB();render()}};
+$('deleteProfile').onclick=()=>{if(db.profiles.length===1){alert('අවම වශයෙන් එක timetable එකක් තබාගන්න.');return}if(confirm('මෙම timetable එක මකන්නද?')){db.profiles=db.profiles.filter(p=>p.id!==db.active);db.active=db.profiles[0].id;saveDB();render()}};
+$('addTask').onclick=()=>{let time=$('taskTime').value,title=$('taskName').value.trim(),d=+$('taskDay').value;if(!time||!title){alert('වේලාව සහ වැඩේ නම ඇතුළත් කරන්න.');return}profile().tasks.push({id:Date.now(),day:d,time,title,doneOn:null});day=d;saveDB();$('taskName').value='';render()};
+$('todayBtn').onclick=()=>{day=(new Date()).getDay();render()};
+$('notifyBtn').onclick=async()=>{if(!('Notification'in window)){ $('notifyStatus').textContent='මෙම browser එක Notifications සඳහා සහය නොදක්වයි.';return}let p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'Notifications අවසරය ලැබුණා. App එක විවෘතව තබන්න.':'අවසරය ලබා දී නැහැ.';ring()};
+$('testBtn').onclick=()=>{ring();$('notifyStatus').textContent='පරීක්ෂණ ශබ්දය වාදනය කළා.'};
+render();tick();setInterval(tick,1000);
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
